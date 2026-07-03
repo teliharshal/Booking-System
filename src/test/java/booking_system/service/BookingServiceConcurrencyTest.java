@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
 
@@ -73,8 +72,8 @@ class BookingServiceConcurrencyTest {
         for (int i = 0; i < numberOfThreads; i++) {
             executorService.submit(() -> {
                 try {
-                    readyLatch.countDown(); // thread is ready
-                    startLatch.await();     // wait until all threads start together
+                    readyLatch.countDown();
+                    startLatch.await();
 
                     bookingService.bookSlot(slot.getId(), "user1");
                     results.add("SUCCESS");
@@ -103,18 +102,21 @@ class BookingServiceConcurrencyTest {
         long successCount = results.stream().filter(r -> r.equals("SUCCESS")).count();
         long failedCount = results.stream().filter(r -> r.equals("FAILED")).count();
 
-        // only one should succeed
-        assertEquals(1, successCount);
-
-        // remaining should fail
-        assertEquals(numberOfThreads - 1, failedCount);
-
-        // verify only one ACTIVE booking exists for this slot
         long activeBookings = bookingRepository.countBySlotIdAndStatus(slot.getId(), BookingStatus.ACTIVE);
-        assertEquals(1, activeBookings);
-
-        // verify slot is BOOKED
         Slot updatedSlot = slotRepository.findById(slot.getId()).orElseThrow();
+
+        // PRINT OUTPUT FOR VIDEO / DEMO
+        System.out.println("========================================");
+        System.out.println("SUCCESS COUNT  = " + successCount);
+        System.out.println("FAILED COUNT   = " + failedCount);
+        System.out.println("ACTIVE BOOKINGS = " + activeBookings);
+        System.out.println("SLOT STATUS    = " + updatedSlot.getStatus());
+        System.out.println("========================================");
+
+        // Assertions
+        assertEquals(1, successCount);
+        assertEquals(numberOfThreads - 1, failedCount);
+        assertEquals(1, activeBookings);
         assertEquals(SlotStatus.BOOKED, updatedSlot.getStatus());
     }
 }
