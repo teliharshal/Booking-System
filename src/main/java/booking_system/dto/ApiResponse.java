@@ -1,6 +1,5 @@
 package booking_system.dto;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

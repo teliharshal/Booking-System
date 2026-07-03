@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     Optional<Booking> findByIdAndStatus(Long id, BookingStatus status);
+    long countBySlotIdAndStatus(Long slotId, BookingStatus status);
 }
