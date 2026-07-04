@@ -118,13 +118,37 @@ Represents a booking made by a user for a slot.
 
 ## Authentication APIs
 
-### Register User
-**POST** `/auth/register`
-
-#### Request Body
-```json
+### Login User
+**POST**/auth/login
 {
   "username": "user1",
-  "password": "password",
-  "role": "ROLE_USER"
+  "password": "user123"
 }
+
+### View slots
+GET /slots
+
+Header:
+Authorization: Bearer <user-token>
+
+### Book slot
+POST /bookings
+
+Header:
+Authorization: Bearer <user-token>
+
+Body:
+
+{
+  "slotId": 1
+}
+
+### Cancel own booking
+POST /bookings/1/cancel
+Header:
+Authorization: Bearer <user-token>
+
+### Admin cancels booking
+POST /admin/bookings/1/cancel
+Header:
+Authorization: Bearer <admin-token>
